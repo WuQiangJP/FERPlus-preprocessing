@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ferplus-prep"
+version = "0.1.0"
+description = "Preprocess the FER+ crowd-sourced facial expression annotations into validated tables and a training-ready image tree"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "WuQiangJP" }]
+keywords = [
+  "ferplus",
+  "fer+",
+  "fer2013",
+  "facial-expression-recognition",
+  "emotion-recognition",
+  "label-distribution",
+  "crowd-sourcing",
+  "dataset-preprocessing",
+  "imagefolder",
+  "pytorch",
+]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = ["pillow>=9.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+# The image tree is consumed through torchvision; only needed to run the loader
+# integration test or FERPlusDataset, never for the table path.
+torch = ["torch>=2.0", "torchvision>=0.15"]
+
+[project.urls]
+Homepage = "https://github.com/WuQiangJP/ferplus-preprocessing"
+"Annotations source" = "https://github.com/microsoft/FERPlus"
+"Images source" = "https://www.kaggle.com/c/challenges-in-representation-learning-facial-expression-recognition-challenge/data"
+"Bug tracker" = "https://github.com/WuQiangJP/ferplus-preprocessing/issues"
+
+[project.scripts]
+ferplus-prep = "ferplus_prep.__main__:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

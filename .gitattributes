@@ -1,0 +1,4 @@
+* text=auto eol=lf
+
+# Generated figures: keep them byte-identical so the CI staleness diff is meaningful.
+assets/*.svg text eol=lf

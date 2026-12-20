@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="210" viewBox="0 0 760 210" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="760" height="210" fill="#ffffff"/>
+<text x="30" y="28" font-size="16" font-weight="700" fill="#0f1720">Why 4,475 images get no label</text>
+<rect x="30.0" y="50" width="657.0" height="34" fill="#b91c1c"/>
+<text x="40.0" y="72" font-size="12" font-weight="600" fill="#ffffff">4,200</text>
+<rect x="30.0" y="98" width="10" height="10" fill="#b91c1c" rx="2"/>
+<text x="46.0" y="107" font-size="11" fill="#5b6b7c">no strict majority (4,200)</text>
+<rect x="687.0" y="50" width="27.5" height="34" fill="#ea580c"/>
+<rect x="687.0" y="98" width="10" height="10" fill="#ea580c" rx="2"/>
+<text x="703.0" y="107" font-size="11" fill="#5b6b7c">not a face (176)</text>
+<rect x="714.5" y="50" width="15.5" height="34" fill="#a16207"/>
+<rect x="714.5" y="98" width="10" height="10" fill="#a16207" rx="2"/>
+<text x="730.5" y="107" font-size="11" fill="#5b6b7c">unknown dominates (99)</text>
+<text x="30" y="196" font-size="11" fill="#5b6b7c">the official rule drops a row when no emotion holds a strict majority, or when the crowd judged it not a face</text>
+</svg>

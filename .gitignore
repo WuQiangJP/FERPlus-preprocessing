@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# Test / tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Task scratch space -- never commit
+.tmp/
+
+# Dataset payloads. The FER+ annotation tables are MIT licensed and *could* be
+# redistributed, but the FER2013 images they describe are not this repository's
+# to ship, and the generated tables are derived from both. Keep every payload
+# out of git so the boundary is never ambiguous -- see NOTICE.md.
+data/
+*.zip
+*.csv
+!assets/**/*.csv
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

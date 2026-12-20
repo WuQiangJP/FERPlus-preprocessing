@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="350" viewBox="0 0 760 350" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c2410c"/></marker></defs>
+<rect width="760" height="350" fill="#ffffff"/>
+<text x="30" y="30" font-size="17" font-weight="700" fill="#0f1720">How a row of votes reaches an image</text>
+<text x="30" y="48" font-size="12" fill="#5b6b7c">row position is the sound key; the Image name column drifts</text>
+<rect x="30" y="95" width="205" height="76" rx="8" fill="#f8fafc" stroke="#d8dee6" stroke-width="1.5"/>
+<text x="44" y="121" font-size="13" font-weight="600" fill="#0f1720">fer2013.csv</text>
+<text x="44" y="141" font-size="11" fill="#5b6b7c">row i holds the pixels</text>
+<text x="44" y="157" font-size="11" fill="#5b6b7c">Usage names the split</text>
+<rect x="30" y="205" width="205" height="76" rx="8" fill="#f8fafc" stroke="#d8dee6" stroke-width="1.5"/>
+<text x="44" y="231" font-size="13" font-weight="600" fill="#0f1720">fer2013new.csv</text>
+<text x="44" y="251" font-size="11" fill="#5b6b7c">row i holds 10 votes</text>
+<text x="44" y="267" font-size="11" fill="#5b6b7c">name column: unreliable</text>
+<path d="M 235 133 L 300 172" stroke="#c2410c" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<path d="M 235 243 L 300 204" stroke="#c2410c" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="305" y="152" width="118" height="56" rx="8" fill="#c2410c"/>
+<text x="364" y="176" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">join on</text>
+<text x="364" y="194" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">row index</text>
+<path d="M 423 172 C 465 172 470 118 500 118" stroke="#c2410c" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<path d="M 423 190 C 465 190 470 242 500 242" stroke="#c2410c" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="505" y="78" width="225" height="84" rx="8" fill="#f8fafc" stroke="#d8dee6" stroke-width="1.5"/>
+<text x="519" y="104" font-size="13" font-weight="600" fill="#0f1720">majority</text>
+<text x="519" y="126" font-size="11" fill="#5b6b7c">8-class hard label</text>
+<text x="519" y="142" font-size="11" fill="#5b6b7c">or a recorded skip reason</text>
+<rect x="505" y="202" width="225" height="84" rx="8" fill="#f8fafc" stroke="#d8dee6" stroke-width="1.5"/>
+<text x="519" y="228" font-size="13" font-weight="600" fill="#0f1720">distribution</text>
+<text x="519" y="250" font-size="11" fill="#5b6b7c">8-way soft target</text>
+<text x="519" y="266" font-size="11" fill="#5b6b7c">singleton votes already dropped</text>
+<text x="30" y="316" font-size="11" fill="#5b6b7c">measured agreement with the original FER labels: row position 67.6%, image-name column 18.4%</text>
+<text x="30" y="334" font-size="11" fill="#5b6b7c">the gap is FER+ disagreeing with the old labels, not a join failure -- which is why position is used and the difference is reported</text>
+</svg>
