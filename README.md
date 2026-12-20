@@ -201,7 +201,7 @@ to overwrite) with a one-line message.
 ## Tests
 
 ```bash
-python -m pytest            # 88 tests, no network, no real dataset
+python -m pytest            # 102 tests, no network, no real dataset
 ```
 
 The suite builds synthetic `fer2013.csv` / `fer2013new.csv` pairs in `tmp_path` and

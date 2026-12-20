@@ -147,6 +147,22 @@ def test_notice_md_is_explicit_about_the_images() -> None:
     assert "no open licence" in text or "no license" in text or "research use" in text
 
 
+def test_readme_states_the_real_test_count() -> None:
+    """A stale test count in the README is the cheapest possible lie."""
+    import subprocess
+    import sys
+
+    result = subprocess.run(
+        [sys.executable, "-m", "pytest", "--collect-only", "-q", str(ROOT / "tests")],
+        capture_output=True,
+        text=True,
+    )
+    counts = [int(line.rsplit(":", 1)[1]) for line in result.stdout.splitlines() if line.startswith("tests/")]
+    total = sum(counts)
+    readme = read("README.md")
+    assert f"{total} tests" in readme, f"README does not say {total} tests"
+
+
 def test_gitignore_excludes_data() -> None:
     text = read(".gitignore")
     assert "data/" in text
