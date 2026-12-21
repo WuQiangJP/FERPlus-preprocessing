@@ -149,14 +149,20 @@ def test_package_init_does_not_import_torch() -> None:
 
 
 # --------------------------------------------------------------------------- #
-# AGENTS.md / NOTICE.md
+# NOTICE.md
 # --------------------------------------------------------------------------- #
 
 
-def test_agents_md_states_the_join_key_rule() -> None:
-    text = read("AGENTS.md")
-    assert "row position" in text.lower()
-    assert "join key" in text.lower()
+def test_readme_states_the_join_key_rule() -> None:
+    """The join-key rule is the one thing a user must get right.
+
+    It lives in the README rather than an internal notes file, because it is
+    user-facing behaviour: joining on ``Image name`` silently produces wrong
+    labels, and only this warning prevents it.
+    """
+    text = read("README.md").lower()
+    assert "row position" in text
+    assert "join key" in text
 
 
 def test_notice_md_is_explicit_about_the_images() -> None:

@@ -32,3 +32,6 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+
+# Internal engineering notes: kept on disk, deliberately not published
+AGENTS.md
