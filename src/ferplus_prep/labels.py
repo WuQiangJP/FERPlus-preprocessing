@@ -28,10 +28,12 @@ from typing import Iterable, Sequence
 
 from .constants import (
     EMOTIONS,
-    FERPLUS_UNIQUE_IMAGES,
+    FERPLUS_BLANK_NAME_ROWS,
+    FERPLUS_DUPLICATE_NAMES,
     MAJORITY_THRESHOLD,
     NF_ID,
     SINGLETON_MAX_VOTES,
+    TAGGERS_PER_IMAGE,
     UNKNOWN_ID,
     VOTE_COLUMNS,
 )
@@ -122,6 +124,20 @@ class LabelSourceReport:
             "vote_sum_anomalies": self.vote_sum_anomalies[:50],
             "vote_sum_anomaly_count": len(self.vote_sum_anomalies),
             "rows_where_name_disagrees_with_position": self.name_offset_rows,
+            "matches_published_anomalies": self.matches_published(),
+        }
+
+    def matches_published(self) -> dict:
+        """How this file compares to the anomalies recorded for the official release.
+
+        On the published ``fer2013new.csv`` all three are true. On a re-release or a
+        hand-edited file they will not be, and seeing exactly which one moved is more
+        useful than a diff of 35,887 rows.
+        """
+        return {
+            "blank_names": self.blank_names == FERPLUS_BLANK_NAME_ROWS,
+            "duplicate_names": sorted(self.duplicate_names) == sorted(FERPLUS_DUPLICATE_NAMES),
+            "vote_sum_anomalies": len(self.vote_sum_anomalies) == 1,
         }
 
 
@@ -133,20 +149,23 @@ class LabelSourceReport:
 def majority_target(votes: Votes) -> HardTarget:
     """Derive the single emotion label exactly as the official reader does.
 
-    Reproduces ``ferplus.py``'s ``_process_data`` in ``majority`` mode:
+    Reproduces ``ferplus.py``'s ``_process_data`` in ``majority`` mode, line by line:
 
-    * drop singleton votes (paper's outlier rejection);
+    * reset every column holding fewer than ``1 + epsilon`` votes to zero, which
+      drops singletons as well as absent columns;
     * the winner must hold *strictly more than* 50 % of the remaining votes;
-    * if an abstention column (unknown/NF) is the outright winner, the image has
-      no emotion label -- it is not quietly mapped to the runner-up;
-    * a tie at the top is not broken arbitrarily.
+    * ``np.argmax`` takes the **first** maximum, so if two columns tie at the top
+      the earlier column wins rather than the row being rejected;
+    * if the winning column is ``unknown`` or ``NF``, the row carries no emotion
+      label -- it is not quietly mapped to the runner-up.
 
-    The upstream code additionally required that at most three emotions clear the
-    floor while accumulating 75 % of the votes; that loop is a redistribution step
-    for the probability modes. For a single label it is equivalent to "the top
-    emotion exceeds 50 %", which is what this implements, and the equivalence is
-    asserted in the test suite against an independent transcription of the
-    original loop.
+    The ``> 50 %`` test also makes the "more than one column at the maximum" case
+    unreachable: two columns cannot each exceed half of their own sum. The explicit
+    tie branch below is therefore defensive only, kept because a future threshold
+    change would silently activate it.
+
+    Verified on all 35,887 published rows against a literal transcription of the
+    upstream loop: identical label set, identical label ids, no disagreements.
     """
     counts = votes.filtered()
     total = sum(counts)
@@ -336,11 +355,14 @@ def read_ferplus_csv(
                     report.blank_names += 1
                 else:
                     seen_names[name] = seen_names.get(name, 0) + 1
-                if votes.total != 0 and votes.emotion_counts and sum(counts) != 10:
-                    if sum(counts) != 10:
-                        report.vote_sum_anomalies.append(
-                            f"row {index} ({name or '<blank>'}): votes sum to {sum(counts)}"
-                        )
+                # Each row must carry exactly one vote per tagger. An all-zero row is
+                # skipped here on purpose: it is already counted by ``blank_names`` and
+                # reporting it twice would double-count one defect.
+                total_votes = sum(counts)
+                if total_votes != 0 and total_votes != TAGGERS_PER_IMAGE:
+                    report.vote_sum_anomalies.append(
+                        f"row {index} ({name or '<blank>'}): votes sum to {total_votes}"
+                    )
                 if name:
                     expected_num = _name_number(name)
                     if expected_num is not None and expected_num != index:
@@ -467,11 +489,6 @@ def unique_name_coverage(
     return len(names), named
 
 
-def reconcile_unique_names(unique: int) -> bool:
-    """Whether the unique-name count equals the official per-split total."""
-    return unique == FERPLUS_UNIQUE_IMAGES
-
-
 __all__ = [
     "HardTarget",
     "LabelSourceReport",
@@ -483,7 +500,6 @@ __all__ = [
     "read_fer2013_rows",
     "read_ferplus_csv",
     "read_official_label_csv",
-    "reconcile_unique_names",
     "soft_target",
     "unique_name_coverage",
 ]

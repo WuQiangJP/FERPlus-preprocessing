@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import random
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -197,6 +198,33 @@ def test_majority_agrees_with_upstream_on_exhaustive_shapes() -> None:
             expected = _upstream_label([float(x) for x in raw])
             got = majority_target(Votes(tuple(raw))).label_id
             assert got == expected, f"raw={raw} expected={expected} got={got}"
+
+
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[1] / "data/raw/fer2013new.csv").is_file(),
+    reason="published fer2013new.csv not downloaded",
+)
+def test_majority_matches_upstream_on_every_published_row() -> None:
+    """The strongest available check: all 35,887 real vote vectors, both rules.
+
+    Synthesised vectors only explore the shapes a generator happens to produce. This
+    runs the upstream transcription against every row Microsoft actually published,
+    so a divergence on an unusual real-world vector cannot slip through.
+    """
+    from ferplus_prep.labels import read_ferplus_csv
+
+    source = Path(__file__).resolve().parents[1] / "data/raw/fer2013new.csv"
+    rows = read_ferplus_csv(source)
+    assert len(rows) == 35887
+
+    labelled = 0
+    for index, name, votes in rows:
+        expected = _upstream_label([float(x) for x in votes.counts])
+        got = majority_target(votes)
+        got_id = got.label_id if got.valid else None
+        assert got_id == expected, f"row {index} ({name}): upstream={expected} got={got_id}"
+        labelled += expected is not None
+    assert labelled == 31412, f"expected 31,412 labelled rows, got {labelled}"
 
 
 # --------------------------------------------------------------------------- #

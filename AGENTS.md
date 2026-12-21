@@ -68,7 +68,7 @@ reads `labels.json` for class names and counts; keep those key names stable.
 ```bash
 uv venv .venv --python 3.12
 uv pip install -e ".[dev]"
-python -m pytest                # 102 tests, a few seconds, no downloads
+python -m pytest                # 106 tests, a few seconds, no downloads
 ```
 
 For a real run you need `data/raw/fer2013.csv` (301 MB) plus `fer2013new.csv`;

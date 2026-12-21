@@ -8,7 +8,7 @@ calls it "the labels" is how irreproducible numbers get published.
 1. ``fer2013new.csv`` -- the file the README names as *the* new label file.
    35,887 rows in the same order as ``fer2013.csv``. An ``Image name`` column was
    appended in a later commit; that column is **not** a reliable join key (see
-   ``names.py``). This is the default label source.
+   ``labels.py``). This is the default label source.
 
 2. ``data/FER2013{Train,Valid,Test}/label.csv`` -- the per-split files the shipped
    CNTK training code actually reads. 35,710 rows, name-sorted, with a face

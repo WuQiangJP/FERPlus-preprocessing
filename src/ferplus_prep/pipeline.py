@@ -45,6 +45,8 @@ from .constants import (
     EMOTION_IDS,
     FERS2013_USAGE_TO_SPLIT,
     IMAGE_SIZE,
+    FERPLUS_UNIQUE_IMAGES,
+    LABEL_SOURCE_DISAGREEMENTS,
     OFFICIAL_FER2013_CLASS_COUNTS,
     OFFICIAL_FER2013_SPLIT_COUNTS,
     PIXELS_PER_IMAGE,
@@ -63,6 +65,7 @@ from .labels import (
     read_official_label_csv,
     require_file,
     soft_target,
+    unique_name_coverage,
 )
 
 TARGET_MODES = ("majority", "argmax")
@@ -161,19 +164,39 @@ def parse_pixel_blob(blob: str, *, where: str) -> bytes:
     The blob is the only representation of the image FER2013 distributes, so this
     is a straight transcription: one token in, one byte out. Anything that does not
     have exactly 2,304 in-range tokens is an error, never a padded image.
+
+    Non-integer and out-of-range values are reported separately: ``bytes()`` raises
+    the same ``ValueError`` for both, and calling a clipped pixel "non-integer" sends
+    whoever reads the message looking in the wrong place.
     """
     tokens = blob.split()
     if len(tokens) != PIXELS_PER_IMAGE:
         raise ImageDecodeError(
             f"{where}: expected {PIXELS_PER_IMAGE} pixel values, got {len(tokens)}"
         )
+
+    # Fast path: the published file is always clean, and int() over 2,304 tokens
+    # dominates the runtime. Only when bytes() refuses the result do we pay for
+    # the detailed diagnosis.
     try:
-        data = bytes(int(token) for token in tokens)
+        return bytes(int(token) for token in tokens)
     except ValueError:
-        raise ImageDecodeError(f"{where}: non-integer pixel value") from None
-    if len(data) != PIXELS_PER_IMAGE:  # pragma: no cover - bytes() would have raised
-        raise ImageDecodeError(f"{where}: pixel data truncated")
-    return data
+        pass
+
+    values: list[int] = []
+    for position, token in enumerate(tokens):
+        try:
+            values.append(int(token))
+        except ValueError:
+            raise ImageDecodeError(
+                f"{where}: token {position} is not an integer: {token!r}"
+            ) from None
+    out_of_range = [(i, v) for i, v in enumerate(values) if not 0 <= v <= 255]
+    index, value = out_of_range[0]
+    raise ImageDecodeError(
+        f"{where}: {len(out_of_range)} pixel value(s) outside 0..255; "
+        f"first at index {index} is {value}"
+    )
 
 
 def write_gray_png(data: bytes, destination: Path) -> None:
@@ -300,6 +323,10 @@ def _label_source_disagreement(
         if name and name not in ferplus_by_name:
             ferplus_by_name[name] = votes
 
+    # One implementation of "how many distinct images does this file name", shared
+    # with the standalone helper rather than re-derived inline.
+    unique_names, named_rows = unique_name_coverage(ferplus_rows)
+
     only_official = sorted(set(official_by_name) - set(ferplus_by_name))
     only_ferplus = sorted(set(ferplus_by_name) - set(official_by_name))
     common = sorted(set(official_by_name) & set(ferplus_by_name))
@@ -324,8 +351,9 @@ def _label_source_disagreement(
             "multisets. Reported, never blended."
         ),
         "official_rows": len(official_rows),
-        "ferplus_named_rows": sum(1 for _, n, _ in ferplus_rows if n),
-        "ferplus_unique_names": len(ferplus_by_name),
+        "ferplus_named_rows": named_rows,
+        "ferplus_unique_names": unique_names,
+        "ferplus_unique_names_match_published": unique_names == FERPLUS_UNIQUE_IMAGES,
         "names_in_both": len(common),
         "names_only_in_label_csv": only_official[:100],
         "names_only_in_label_csv_count": len(only_official),
@@ -333,6 +361,7 @@ def _label_source_disagreement(
         "names_only_in_fer2013new_count": len(only_ferplus),
         "differing_vote_vectors": len(differing),
         "differing_examples": differing[:20],
+        "matches_published_disagreement": len(differing) == LABEL_SOURCE_DISAGREEMENTS,
     }
 
 
@@ -394,7 +423,7 @@ def _consistency_report(
     the original crowd label. Comparing that agreement rate under the two candidate
     join keys is a direct, falsifiable test: the sound key scores far higher.
     """
-    from .constants import FER_TO_FERPLUS
+    from .constants import FER_EMOTIONS, FER_TO_FERPLUS
 
     def majority_id(votes: Votes) -> int | None:
         target = majority_target(votes)
@@ -435,6 +464,7 @@ def _consistency_report(
             "so its majority label usually reproduces the original crowd label. The "
             "join key that scores far higher is the sound one."
         ),
+        "original_fer_classes": list(FER_EMOTIONS),
         "by_row_position": {
             "comparisons": pos_total,
             "agreements": pos_hits,

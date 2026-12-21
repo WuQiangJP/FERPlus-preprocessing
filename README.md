@@ -194,6 +194,7 @@ keeps more images at the cost of admitting labels the crowd did not actually agr
 | `--overwrite` | replace an existing output directory |
 | `--inspect` | report the inputs, write nothing |
 | `--json` | print the validation report as JSON |
+| `--version` | print the version and exit |
 
 Exit codes: `0` success, `2` a domain error (bad input, row-count mismatch, refusing
 to overwrite) with a one-line message.
@@ -201,7 +202,7 @@ to overwrite) with a one-line message.
 ## Tests
 
 ```bash
-python -m pytest            # 102 tests, no network, no real dataset
+python -m pytest            # 106 tests, no network, no real dataset
 ```
 
 The suite builds synthetic `fer2013.csv` / `fer2013new.csv` pairs in `tmp_path` and

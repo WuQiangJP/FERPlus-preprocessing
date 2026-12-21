@@ -38,11 +38,17 @@ FERPLUS_FILES = {
 #: Kaggle mirror of the challenge CSV. Anonymous download, no account needed.
 FER2013_KAGGLE = "https://www.kaggle.com/api/v1/datasets/download/deadskull7/fer2013"
 
-#: sha256 of the files this script was validated against. A change here means the
-#: upstream artefact moved, which is information the caller needs before trusting
-#: any published numbers computed from it.
+#: sha256 of every file this script downloads, as validated during development. A
+#: mismatch means the upstream artefact changed, which the caller needs to know
+#: before trusting any published number computed from it. The annotations are pinned
+#: too, not just the big image CSV: a silent relabelling upstream is exactly the
+#: failure this project exists to make visible.
 KNOWN_SHA256 = {
     "fer2013.csv": "3b8d9617d1017f34733c8f2474d7784c563ce86c40a86ac12c2d37cc968f871b",
+    "fer2013new.csv": "9206e20d62f56475939f516847d61753e4860caeac9718b560129541b776fc2c",
+    "FER2013Train.label.csv": "a82c40c825505cd30e139195c246bc38f8ac39de0e8968cbf15e1dab7837658c",
+    "FER2013Valid.label.csv": "aad6298bed23cad816550362c2c00ae49b99513c7cae7d49651f347afd9ab860",
+    "FER2013Test.label.csv": "425142295cc23872651271be9f45a99dac11af426f948d1b60967c8845b7bdf2",
 }
 
 LICENCE_NOTICE = """
@@ -120,17 +126,34 @@ def main(argv: list[str] | None = None) -> int:
             with zf.open(member) as src, csv_path.open("wb") as dst:
                 dst.write(src.read())
 
-    digest = sha256_of(csv_path)
-    expected = KNOWN_SHA256.get("fer2013.csv")
-    if expected and digest != expected:
+    # Verify every pinned artefact, not just the largest one.
+    print("integrity:")
+    mismatched: list[str] = []
+    for name, expected in KNOWN_SHA256.items():
+        path = dest / name
+        if not path.is_file():
+            print(f"  MISSING {name}", file=sys.stderr)
+            mismatched.append(name)
+            continue
+        digest = sha256_of(path)
+        if digest != expected:
+            print(
+                f"  WARNING {name}: sha256 {digest} != pinned {expected}. "
+                "The upstream file changed; re-validate before trusting published numbers.",
+                file=sys.stderr,
+            )
+            mismatched.append(name)
+        else:
+            print(f"  ok {name} ({digest[:16]}...)")
+
+    if mismatched:
         print(
-            f"  WARNING: fer2013.csv sha256 {digest} does not match the pinned "
-            f"{expected}. The upstream file changed; re-validate before trusting "
-            "published numbers.",
+            f"\n{len(mismatched)} file(s) differ from the pinned release: {mismatched}\n"
+            "Refusing to preprocess automatically. Re-run with the files you trust, or "
+            "`--skip-preprocess` if you only wanted the download.",
             file=sys.stderr,
         )
-    else:
-        print(f"  sha256 ok: {digest[:16]}...")
+        return 3
 
     if args.skip_preprocess:
         print("\ndownload only; run `ferplus-prep` to preprocess.")

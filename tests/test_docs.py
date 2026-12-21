@@ -7,6 +7,7 @@ hand instead of regenerated.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from ferplus_prep.constants import EMOTIONS, TOTAL_IMAGES
@@ -50,8 +51,25 @@ def test_readme_mentions_every_cli_flag() -> None:
         "--overwrite",
         "--inspect",
         "--json",
+        "--version",
     ):
         assert flag in text, f"{flag} is undocumented"
+
+
+def test_every_real_cli_flag_is_documented() -> None:
+    """Both directions: a flag that exists but is undocumented is a support ticket."""
+    import subprocess
+    import sys
+
+    help_output = subprocess.run(
+        [sys.executable, "-m", "ferplus_prep", "--help"],
+        capture_output=True,
+        text=True,
+    ).stdout
+    real = set(re.findall(r"(--[a-z][a-z-]+)", help_output)) - {"--help"}
+    text = read("README.md")
+    undocumented = {f for f in real if f not in text}
+    assert not undocumented, f"CLI flags missing from README: {sorted(undocumented)}"
 
 
 def test_readme_documents_the_grayscale_trap() -> None:

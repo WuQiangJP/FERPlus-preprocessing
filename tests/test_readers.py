@@ -78,6 +78,25 @@ def test_parse_pixel_blob_rejects_out_of_range() -> None:
         parse_pixel_blob(" ".join(["300"] * (48 * 48)), where="test")
 
 
+def test_parse_pixel_blob_distinguishes_out_of_range_from_non_integer() -> None:
+    """Regression: both used to be reported as "non-integer pixel value".
+
+    ``bytes()`` raises ``ValueError`` for a value above 255 and for a non-numeric
+    token alike, so the original code called a clipped pixel a syntax error. The
+    messages must name the actual defect.
+    """
+    with pytest.raises(ImageDecodeError, match="outside 0..255"):
+        parse_pixel_blob(" ".join(["256"] * (48 * 48)), where="test")
+    with pytest.raises(ImageDecodeError, match="not an integer"):
+        parse_pixel_blob(" ".join(["abc"] * (48 * 48)), where="test")
+
+
+def test_parse_pixel_blob_accepts_the_full_byte_range() -> None:
+    blob = " ".join(str(v) for v in (0, 255) * (48 * 48 // 2))
+    data = parse_pixel_blob(blob, where="test")
+    assert data[0] == 0 and data[1] == 255
+
+
 def test_parse_pixel_blob_tolerates_variable_whitespace() -> None:
     blob = "   ".join(["7"] * (48 * 48))
     data = parse_pixel_blob(blob, where="test")
