@@ -1,5 +1,10 @@
 # FER+ Preprocessing Toolkit
 
+[![CI](https://github.com/WuQiangJP/FERPlus-preprocessing/actions/workflows/ci.yml/badge.svg)](https://github.com/WuQiangJP/FERPlus-preprocessing/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/code%20license-MIT-green.svg)](LICENSE)
+[![Dataset: research use](https://img.shields.io/badge/dataset-research%20use-orange.svg)](NOTICE.md)
+
 Turns the FER+ crowd-sourced annotations and the FER2013 images into a tree you can
 point a `DataLoader` at, plus tables that let you check the labels instead of
 trusting them.
