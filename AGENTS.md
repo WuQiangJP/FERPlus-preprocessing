@@ -117,3 +117,13 @@ Verification that actually proves the output works, beyond unit tests:
 - Published FER2013 per-class counts (angry 4,953 / happy 8,989 / …) describe the
   **original** 7-class labels and will never match FER+ majority counts. Do not
   "reconcile" them.
+- `bytes(int(tok) ...)` raises the same `ValueError` for `"abc"` and for `256`, so a
+  naive wrapper reports an out-of-range pixel as a syntax error. `parse_pixel_blob`
+  separates the two on the failure path for this reason.
+- `votes.emotion_counts` is always an 8-tuple, so `if votes.emotion_counts` is always
+  true. It guards nothing; do not use it as a "has votes" test.
+- Two columns cannot both hold `> 50%` of their sum, so the tie branch in
+  `majority_target` is unreachable under the current threshold. It is deliberate
+  defensive code, not dead logic to delete -- a threshold change would activate it.
+- A docstring that says "both files are pinned" is a claim like any other. Audit
+  those too: `download.py` once pinned only the image CSV while claiming more.
