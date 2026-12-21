@@ -166,7 +166,16 @@ def test_notice_md_is_explicit_about_the_images() -> None:
 
 
 def test_readme_states_the_real_test_count() -> None:
-    """A stale test count in the README is the cheapest possible lie."""
+    """A stale test count in the README is the cheapest possible lie.
+
+    The count must not depend on which optional extras happen to be installed:
+    ``tests/test_data.py`` skips at import when torch/torchvision are absent, so a
+    plain ``pip install -e ".[dev]"`` environment collects eight fewer tests. Counting
+    those statically in that case keeps the guardian meaningful everywhere instead of
+    failing for every contributor who did not install the torch extra.
+    """
+    import ast
+    import importlib.util
     import subprocess
     import sys
 
@@ -177,6 +186,15 @@ def test_readme_states_the_real_test_count() -> None:
     )
     counts = [int(line.rsplit(":", 1)[1]) for line in result.stdout.splitlines() if line.startswith("tests/")]
     total = sum(counts)
+
+    if importlib.util.find_spec("torch") is None or importlib.util.find_spec("torchvision") is None:
+        tree = ast.parse((ROOT / "tests/test_data.py").read_text())
+        total += sum(
+            1
+            for node in ast.walk(tree)
+            if isinstance(node, ast.FunctionDef) and node.name.startswith("test_")
+        )
+
     readme = read("README.md")
     assert f"{total} tests" in readme, f"README does not say {total} tests"
 
